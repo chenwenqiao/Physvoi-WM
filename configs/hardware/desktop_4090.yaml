@@ -1,0 +1,8 @@
+name: desktop_4090
+device: cuda
+mujoco_gl: egl
+num_workers: 12
+num_sim_procs: 16
+batch_size: 256
+collect_episodes: 5000
+amp_dtype: bfloat16

@@ -1,0 +1,9 @@
+defaults:
+  - hardware: laptop_5070ti
+  - env: train_boxes
+  - model: physvoi_wm
+  - _self_
+
+seed: 42
+project_name: physvoi-wm
+output_dir: outputs/${now:%Y-%m-%d}/${now:%H-%M-%S}

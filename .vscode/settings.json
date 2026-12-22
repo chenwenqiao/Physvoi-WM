@@ -1,0 +1,14 @@
+{
+  "python.defaultInterpreterPath": "/home/cht/miniconda3/envs/uav_wm/bin/python",
+  "python.terminal.activateEnvironment": true,
+  "terminal.integrated.env.linux": {
+    "MUJOCO_GL": "egl",
+    "PYTHONPATH": "${workspaceFolder}"
+  },
+  "python.analysis.extraPaths": [
+    "${workspaceFolder}"
+  ],
+  "files.exclude": {
+    "**/__pycache__": true
+  }
+}

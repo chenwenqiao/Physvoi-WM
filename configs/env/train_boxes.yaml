@@ -1,0 +1,28 @@
+name: train_boxes
+sim_dt: 0.002
+control_hz: 50
+sensor_hz: 50
+box_mass_kg: 1.2
+# Same appearance & total mass per box type; CoM varies in horizontal (dx, dy)
+box_types:
+  - name: medium_rect
+    half_extents: [0.090, 0.055, 0.045]  # 18cm x 11cm x 9cm
+    com_x_range: [-0.055, 0.055]
+    com_y_range: [-0.025, 0.025]
+  - name: square_box
+    half_extents: [0.064, 0.064, 0.045]  # 12.8cm x 12.8cm x 9cm (clean 1.8cm jaw clearance)
+    com_x_range: [-0.040, 0.040]
+    com_y_range: [-0.040, 0.040]
+  - name: compact_tall
+    half_extents: [0.072, 0.052, 0.054]  # 14.4cm x 10.4cm x 10.8cm
+    com_x_range: [-0.042, 0.042]
+    com_y_range: [-0.022, 0.022]
+constraints:
+  t_rem_range: [4.5, 9.5]
+  theta_max_deg_range: [6.5, 16.5]
+  goal_dist_range: [0.22, 0.36]
+probe:
+  lift_height_m: 0.022
+  hold_duration_s: 0.40
+  torque_noise_std: 0.015
+  force_noise_std: 0.08

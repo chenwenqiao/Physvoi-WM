@@ -1,0 +1,12 @@
+name: physvoi_wm
+vision_backbone: vit_small_patch14_dinov2.lvd142m
+freeze_vision: true
+z_vis_dim: 128
+belief_hidden_dim: 128
+wm_ensemble_size: 5
+wm_hidden_dim: 256
+voi_particles: 64
+grasp_grid_size: 25
+voi_threshold_eta: 0.0
+lr: 3e-4
+epochs: 50

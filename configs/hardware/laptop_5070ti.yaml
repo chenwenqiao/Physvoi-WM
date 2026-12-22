@@ -1,0 +1,8 @@
+name: laptop_5070ti
+device: cuda
+mujoco_gl: egl
+num_workers: 4
+num_sim_procs: 4
+batch_size: 64
+collect_episodes: 500
+amp_dtype: bfloat16

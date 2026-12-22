@@ -1,0 +1,30 @@
+# Python & caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+
+# Large datasets & binary artifacts (prevent GitHub 100 MB single-file rejection!)
+data/*.h5
+data/*.hdf5
+data/*.npy
+data/*.npz
+data/*.mp4
+
+# Model weights, exported ONNX/TensorRT engines & run outputs
+outputs/
+*.pt
+*.pth
+*.onnx
+*.plan
+*.engine
+wandb/
+
+# Personal interview prep & study notes (keep local only; do not sync to lab RTX 4090)
+docs/
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.swp

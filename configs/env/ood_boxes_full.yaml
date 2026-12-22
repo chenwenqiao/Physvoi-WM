@@ -1,0 +1,28 @@
+# Wide-Distance Full-Scale Unseen OOD Environment Config (for RTX 4090 1,000-ep OOD eval)
+name: ood_boxes_full
+sim_dt: 0.002
+control_hz: 50
+sensor_hz: 50
+box_mass_kg: 1.2
+box_types:
+  - name: long_bar_ood
+    half_extents: [0.115, 0.050, 0.040]  # Unseen elongated box (23cm x 10cm x 8cm)
+    com_x_range: [-0.078, 0.078]
+    com_y_range: [-0.020, 0.020]
+  - name: wide_flat_ood
+    half_extents: [0.095, 0.066, 0.036]  # Unseen wide-flat box (19cm x 13.2cm x 7.2cm)
+    com_x_range: [-0.062, 0.062]
+    com_y_range: [-0.035, 0.035]
+  - name: extreme_eccentric_ood
+    half_extents: [0.090, 0.055, 0.045]
+    com_x_range: [0.055, 0.070]          # Unseen extreme CoM offset (randomly mirrored +/-)
+    com_y_range: [-0.025, 0.025]
+constraints:
+  t_rem_range: [4.2, 10.2]
+  theta_max_deg_range: [6.5, 18.0]
+  goal_dist_range: [0.15, 0.43]
+probe:
+  lift_height_m: 0.022
+  hold_duration_s: 0.40
+  torque_noise_std: 0.025
+  force_noise_std: 0.12

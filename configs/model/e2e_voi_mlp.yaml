@@ -1,0 +1,7 @@
+name: e2e_voi_mlp
+vision_backbone: vit_small_patch14_dinov2.lvd142m
+freeze_vision: true
+z_vis_dim: 128
+hidden_dim: 256
+lr: 3e-4
+epochs: 50
