@@ -35,10 +35,22 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 CONDA_ENV="${CONDA_ENV:-uav_wm}"
-PY="${HOME}/miniconda3/envs/${CONDA_ENV}/bin/python"
+if [ -n "${CONDA_PREFIX:-}" ] && [ "${CONDA_DEFAULT_ENV:-}" = "$CONDA_ENV" ]; then
+  PY="${CONDA_PREFIX}/bin/python"
+elif [ -x "${HOME}/miniconda3/envs/${CONDA_ENV}/bin/python" ]; then
+  PY="${HOME}/miniconda3/envs/${CONDA_ENV}/bin/python"
+elif [ -x "${HOME}/anaconda3/envs/${CONDA_ENV}/bin/python" ]; then
+  PY="${HOME}/anaconda3/envs/${CONDA_ENV}/bin/python"
+elif [ -x "${HOME}/miniforge3/envs/${CONDA_ENV}/bin/python" ]; then
+  PY="${HOME}/miniforge3/envs/${CONDA_ENV}/bin/python"
+else
+  PY="$(command -v python)"
+fi
+echo "[Runner] Using Python: ${PY}"
 export MUJOCO_GL=egl
 export PYTHONPATH="$ROOT"
-export HF_HUB_OFFLINE=1
+# Let FrozenDINOv2Encoder prefer local cache and auto-download if uncached on a new machine
+export HF_ENDPOINT="${HF_ENDPOINT:-https://hf-mirror.com}"
 
 if [ "$MODE" == "smoke" ]; then
   OUT_DIR="outputs/smoke_4090_suite"
@@ -85,7 +97,7 @@ fi
 if [ "$RESET" -eq 1 ]; then
   rm -rf "$LOG_DIR"
 fi
-mkdir -p "$OUT_DIR" "$LOG_DIR"
+mkdir -p data "$OUT_DIR" "$LOG_DIR"
 
 run_stage() {
   local stage_id="$1"

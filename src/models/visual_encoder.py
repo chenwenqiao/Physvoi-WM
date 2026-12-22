@@ -45,17 +45,34 @@ class FrozenDINOv2Encoder(nn.Module):
         self.img_size = img_size
         self.device = torch.device(device if torch.cuda.is_available() else "cpu")
 
-        # Prefer local HF cache to avoid network stalls/resets in offline WSL environments
-        if prefer_offline:
-            os.environ.setdefault("HF_HUB_OFFLINE", "1")
-            os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
-
-        self.model = timm.create_model(
-            model_name,
-            pretrained=True,
-            img_size=img_size,
-            num_classes=0,
-        ).to(self.device)
+        # Try local HF cache first to avoid network stalls; automatically fall back
+        # to online download on a fresh machine (e.g. lab RTX 4090 first run).
+        if prefer_offline and os.environ.get("HF_HUB_OFFLINE") is None:
+            os.environ["HF_HUB_OFFLINE"] = "1"
+            os.environ["TRANSFORMERS_OFFLINE"] = "1"
+            try:
+                self.model = timm.create_model(
+                    model_name,
+                    pretrained=True,
+                    img_size=img_size,
+                    num_classes=0,
+                ).to(self.device)
+            except Exception:
+                os.environ["HF_HUB_OFFLINE"] = "0"
+                os.environ["TRANSFORMERS_OFFLINE"] = "0"
+                self.model = timm.create_model(
+                    model_name,
+                    pretrained=True,
+                    img_size=img_size,
+                    num_classes=0,
+                ).to(self.device)
+        else:
+            self.model = timm.create_model(
+                model_name,
+                pretrained=True,
+                img_size=img_size,
+                num_classes=0,
+            ).to(self.device)
         self.model.eval()
         for param in self.model.parameters():
             param.requires_grad = False
