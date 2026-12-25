@@ -141,9 +141,15 @@ run_stage 2 "Multi-Seed 5-Variant Ablation + Paper Tables" \
 # Stage 3: OT-CFM continuous demo collection + training + bimodal obstacle stress test
 run_stage 3 "OT-CFM Continuous Demos, Training & Bimodal Obstacle Stress Test" bash -c "
   set -euo pipefail
-  $PY src/data/collect_flow_demos.py --num_episodes ${FLOW_EPS} --seed 5001 --out_path ${FLOW_H5}
+  # 原始指令
+  # $PY src/data/collect_flow_demos.py --num_episodes ${FLOW_EPS} --seed 5001 --out_path ${FLOW_H5}
+  # $PY src/train_flow_policy.py --demo_h5 ${FLOW_H5} --epochs ${FLOW_EPOCHS} --batch_size ${BATCH_SIZE} --out_dir ${OUT_DIR}
+  # $PY src/eval/eval_flow_policy.py --obstacle_stress --n_train_pairs ${OBS_PAIRS} --n_eval_eps ${OBS_EVAL} --train_epochs ${OBS_EPOCHS} --out_dir ${OUT_DIR}
+  # 修改后指令
+  $PY src/data/collect_flow_demos.py --num_episodes ${FLOW_EPS} --seed 5001 --out_path ${FLOW_H5} --wm_ckpt ${OUT_DIR}/physvoi_wm_v2_seed0.pt
   $PY src/train_flow_policy.py --demo_h5 ${FLOW_H5} --epochs ${FLOW_EPOCHS} --batch_size ${BATCH_SIZE} --out_dir ${OUT_DIR}
-  $PY src/eval/eval_flow_policy.py --obstacle_stress --n_train_pairs ${OBS_PAIRS} --n_eval_eps ${OBS_EVAL} --train_epochs ${OBS_EPOCHS} --out_dir ${OUT_DIR}
+  $PY src/eval/eval_flow_policy.py --obstacle_stress --n_train_pairs ${OBS_PAIRS} --n_eval_eps ${OBS_EVAL} --train_epochs ${OBS_EPOCHS} --out_dir ${OUT_DIR} --wm_ckpt ${OUT_DIR}/physvoi_wm_v2_seed0.pt
+
 "
 
 # Stage 4: 3-Tier Sim2Real Domain Randomization live MuJoCo closed-loop benchmark

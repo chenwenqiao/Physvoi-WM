@@ -207,12 +207,17 @@ def _build_eval_episodes(split: str, n: int, seed: int) -> List[Tuple[str, BoxSp
 
 
 @torch.no_grad()
-def main() -> None:
+def main(
+    wm_ckpt: str | Path = ROOT / "outputs" / "week4_eval" / "physvoi_wm_v2.pt",
+    out_dir: str | Path = ROOT / "outputs" / "week5_flow_and_deploy",
+) -> None:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     out_dir = ROOT / "outputs" / "week5_flow_and_deploy"
 
     dino = FrozenDINOv2Encoder(device=str(device))
-    ckpt_wm = torch.load(ROOT / "outputs" / "week4_eval" / "physvoi_wm_v2.pt", map_location=device, weights_only=False)
+    # ckpt_wm = torch.load(ROOT / "outputs" / "week4_eval" / "physvoi_wm_v2.pt", map_location=device, weights_only=False)
+    # 修改硬编码
+    ckpt_wm = torch.load(wm_ckpt, map_location=device, weights_only=False)
     system = PhysVoIWMSystem().to(device)
     system.load_state_dict(ckpt_wm["state_dict"])
     system.eval()
@@ -395,6 +400,8 @@ def run_bimodal_obstacle_stress_test(
     n_train_pairs: int = 30,
     n_eval_eps: int = 20,
     train_epochs: int = 45,
+    #补上wm_ckpt形参
+    wm_ckpt=ROOT / "outputs" / "week4_eval" / "physvoi_wm_v2.pt",
 ) -> Dict[str, object]:
     """Paired bimodal obstacle-avoidance + initial pose perturbation (±2.5cm) stress test.
 
@@ -410,9 +417,13 @@ def run_bimodal_obstacle_stress_test(
     print(f"\n=== BIMODAL OBSTACLE + POSE PERTURBATION STRESS TEST (pairs={n_train_pairs}, eval={n_eval_eps}) ===", flush=True)
     dino = FrozenDINOv2Encoder(device=str(device))
     system = PhysVoIWMSystem().to(device)
+    #原始代码
+    # system.load_state_dict(
+    #     torch.load(ROOT / "outputs" / "week4_eval" / "physvoi_wm_v2.pt", map_location=device, weights_only=False)["state_dict"]
+    # )
+    #修改硬编码后的代码
     system.load_state_dict(
-        torch.load(ROOT / "outputs" / "week4_eval" / "physvoi_wm_v2.pt", map_location=device, weights_only=False)["state_dict"]
-    )
+        torch.load(wm_ckpt, map_location=device, weights_only=False)["state_dict"])
     system.eval()
 
     rng = np.random.default_rng(20265)
@@ -616,10 +627,13 @@ if __name__ == "__main__":
     ap.add_argument("--n_train_pairs", type=int, default=30)
     ap.add_argument("--n_eval_eps", type=int, default=20)
     ap.add_argument("--train_epochs", type=int, default=45)
+    #新增参数--wm_ckpt
+    ap.add_argument("--wm_ckpt", type=str, default=str(ROOT / "outputs" / "week4_eval" / "physvoi_wm_v2.pt"),)
     ap.add_argument("--out_dir", type=str, default="outputs/week5_flow_and_deploy")
     cli = ap.parse_args()
     if cli.obstacle_stress:
         dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        run_bimodal_obstacle_stress_test(ROOT / cli.out_dir, dev, cli.n_train_pairs, cli.n_eval_eps, cli.train_epochs)
+        run_bimodal_obstacle_stress_test(ROOT / cli.out_dir, dev, cli.n_train_pairs, cli.n_eval_eps, cli.train_epochs, cli.wm_ckpt)
     else:
-        main()
+        # main()
+        main(wm_ckpt=cli.wm_ckpt, out_dir=ROOT / cli.out_dir)

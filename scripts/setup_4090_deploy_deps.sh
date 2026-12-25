@@ -28,7 +28,14 @@ if [ ! -x "$PIP_BIN" ]; then
 fi
 
 echo "[Setup] Testing connectivity to Tsinghua PyPI mirror..."
-curl -I -s --connect-timeout 10 "${MIRROR}/" | head -n 3
+# 既能显示真实网络报错，又避免 head -n 3 触发 pipefail 的 SIGPIPE 误杀）
+# curl -I -s --connect-timeout 10 "${MIRROR}/" | head -n 3
+
+RESP_HDR="$(curl -I -fsS --connect-timeout 10 "${MIRROR}/")" || {
+  echo "[ERROR] Cannot reach ${MIRROR}. Check proxy/DNS (current http_proxy=${http_proxy:-none})."
+  exit 1
+}
+printf '%s\n' "$RESP_HDR" | head -n 3
 
 echo "[Setup] Installing pinned ONNX & ONNX Runtime GPU stack into '${CONDA_ENV}'..."
 "$PIP_BIN" install -i "$MIRROR" \

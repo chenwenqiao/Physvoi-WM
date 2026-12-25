@@ -236,6 +236,8 @@ def rollout_expert_regrasp_25hz(
 @torch.no_grad()
 def main() -> None:
     parser = argparse.ArgumentParser(description="Collect 25 Hz continuous expert trajectories for OT-CFM.")
+    #增加--wm_ckpt 参数
+    parser.add_argument("--wm_ckpt",type=str,default=str(ROOT / "outputs" / "week4_eval" / "physvoi_wm_v2.pt"),)
     parser.add_argument("--num_episodes", type=int, default=240)
     parser.add_argument("--seed", type=int, default=5001)
     parser.add_argument("--out_path", type=str, default="data/flow_demos_240.h5")
@@ -243,7 +245,10 @@ def main() -> None:
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     dino = FrozenDINOv2Encoder(device=str(device))
-    ckpt = torch.load(ROOT / "outputs" / "week4_eval" / "physvoi_wm_v2.pt", map_location=device, weights_only=False)
+    #原始读取权重代码
+    # ckpt = torch.load(ROOT / "outputs" / "week4_eval" / "physvoi_wm_v2.pt", map_location=device, weights_only=False)
+    #读取--wm_ckpt 参数
+    ckpt = torch.load(Path(args.wm_ckpt), map_location=device, weights_only=False)
     system = PhysVoIWMSystem().to(device)
     system.load_state_dict(ckpt["state_dict"])
     system.eval()
