@@ -123,8 +123,12 @@ run_stage() {
 # Stage 1: Wide-distance counterfactual data collection + frozen DINOv2 extraction
 run_stage 1 "Wide-Distance Counterfactual Collection + DINOv2 Extraction" bash -c "
   set -euo pipefail
-  $PY src/data/collect_counterfactual.py hardware=${HW_CFG} env=train_boxes_full +num_episodes=${N_TRAIN} +num_procs=${N_PROCS} +output_path=${TRAIN_H5} seed=42
-  $PY src/data/collect_counterfactual.py hardware=${HW_CFG} env=ood_boxes_full +num_episodes=${N_OOD} +num_procs=${N_PROCS} +output_path=${OOD_H5} seed=10042
+  # 原始代码
+  # $PY src/data/collect_counterfactual.py hardware=${HW_CFG} env=train_boxes_full +num_episodes=${N_TRAIN} +num_procs=${N_PROCS} +output_path=${TRAIN_H5} seed=42
+  # $PY src/data/collect_counterfactual.py hardware=${HW_CFG} env=ood_boxes_full +num_episodes=${N_OOD} +num_procs=${N_PROCS} +output_path=${OOD_H5} seed=10042
+  # 给 Stage 1 的两条采集命令加上纯 CPU 软渲染环境变量，并用 +collect_gl=egl 覆盖默认的 osmesa
+  GALLIUM_DRIVER=llvmpipe LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 $PY src/data/collect_counterfactual.py hardware=${HW_CFG} env=train_boxes_full +num_episodes=${N_TRAIN} +num_procs=${N_PROCS} ++collect_gl=egl +output_path=${TRAIN_H5} seed=42
+  GALLIUM_DRIVER=llvmpipe LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 $PY src/data/collect_counterfactual.py hardware=${HW_CFG} env=ood_boxes_full +num_episodes=${N_OOD} +num_procs=${N_PROCS} ++collect_gl=egl +output_path=${OOD_H5} seed=10042
   $PY src/data/extract_dino.py --h5_paths ${TRAIN_H5} ${OOD_H5} --batch_size 64 --device cuda --metrics_out ${OUT_DIR}/dino_probe_metrics.json
 "
 
@@ -149,6 +153,8 @@ run_stage 3 "OT-CFM Continuous Demos, Training & Bimodal Obstacle Stress Test" b
   $PY src/data/collect_flow_demos.py --num_episodes ${FLOW_EPS} --seed 5001 --out_path ${FLOW_H5} --wm_ckpt ${OUT_DIR}/physvoi_wm_v2_seed0.pt
   $PY src/train_flow_policy.py --demo_h5 ${FLOW_H5} --epochs ${FLOW_EPOCHS} --batch_size ${BATCH_SIZE} --out_dir ${OUT_DIR}
   $PY src/eval/eval_flow_policy.py --obstacle_stress --n_train_pairs ${OBS_PAIRS} --n_eval_eps ${OBS_EVAL} --train_epochs ${OBS_EPOCHS} --out_dir ${OUT_DIR} --wm_ckpt ${OUT_DIR}/physvoi_wm_v2_seed0.pt
+  # 第八轮所有图表都统一使用 4090 全量模型数据
+  $PY src/eval/eval_flow_policy.py --out_dir ${OUT_DIR} --wm_ckpt ${OUT_DIR}/physvoi_wm_v2_seed0.pt
 
 "
 
