@@ -212,7 +212,8 @@ def main(
     out_dir: str | Path = ROOT / "outputs" / "week5_flow_and_deploy",
 ) -> None:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    out_dir = ROOT / "outputs" / "week5_flow_and_deploy"
+    # out_dir = ROOT / "outputs" / "week5_flow_and_deploy"
+    out_dir = Path(out_dir)   # 务必确认下面没有再用 week5_flow_and_deploy 覆盖它
 
     dino = FrozenDINOv2Encoder(device=str(device))
     # ckpt_wm = torch.load(ROOT / "outputs" / "week4_eval" / "physvoi_wm_v2.pt", map_location=device, weights_only=False)
