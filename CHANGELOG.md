@@ -183,6 +183,41 @@
 ### 刷新可视化产出
 - `outputs/week5_flow_and_deploy/week5_flow_and_deployment_dashboard.png`：已刷新为真实 `ONNX Runtime CUDA EP FP32 / FP16 (CUDA Graph)` 压测对比柱状图与 100% ONNX 数值对齐数据。
 
+---
+
+## [Round 7–8 / Final v1.0 Release] 2026-12-26 — RTX 4090 全量定稿、3 张出版级作品集大图、Streamlit 实时演示与求职终极包
+
+### 新增文件
+- `src/viz/final_portfolio_figures.py`：读取 `outputs/final_4090/` 全部权威实测 JSON 与本机 RTX 5070 Ti 压测文件，生成 3 张色盲友好出版级大图至 `outputs/final_showcase/`（同步拷贝至 `assets/`）。
+  - 输入：`outputs/final_4090/{multiseed_ablation_raw.json, dino_probe_metrics.json, sim2real_dr_results.json, bimodal_obstacle_stress.json, flow_closed_loop_eval.json, deployment_benchmark.json}`、`outputs/week5_flow_and_deploy/deployment_benchmark.json`。
+  - 输出：`fig1_multiseed_ablation_and_physics.png`、`fig2_sim2real_dr_and_cfm_robustness.png`、`fig3_dual_gpu_deployment_benchmark.png`。
+- `src/viz/app_demo.py` & `scripts/launch_demo.sh`：加载 RTX 4090 定稿权重（`physvoi_wm_v2_seed0.pt`、`flow_grasp_policy.pt`）驱动实时 MuJoCo 闭环的 Streamlit 面试交互演示面板与一键启动脚本。支持 3 套面试一键预设、盒型（ID/OOD）/隐含质心/搬运距离/剩余时间/倾角上限/执行器（OSC vs. OT-CFM）/Sim2Real DR 自由调节，实时输出初始观测与几何预测、64 粒子 VoI 门控值、50 Hz 6 轴腕部力矩波形、2D 质心信念坍缩图及 H.264 MP4 执行视频回放。
+- `assets/demo{1,2,3}_*.gif`：经 `ffmpeg` 调色板优化转码的 3 段轻量高清晰度展示 GIF（`850 KB / 867 KB / 1.5 MB`），连同 3 张终版静图 `assets/` 总计仅 **`5.2 MB`**。
+- `docs/RESUME_AND_PITCH.md`（本地私有，`.gitignore` 已隔离）：包含精准对标图二（具身智能）与图三（世界模型）的中英文博士简历定稿模块、1 分钟/3 分钟面试口述逐字稿、以及针对 3 个真实实验边界现象的坦诚深度应答。
+
+### 修改文件
+- `README.md`：按顶会开源作品集标准全面重写，首屏内嵌 3 段轻量 GIF 动图、Mermaid 系统架构图、3 张终版高清大图、RTX 4090 5 种子消融主表（严格遵循实测统计诚实口径）、300 回合 Sim2Real DR 表、双端（RTX 5070 Ti vs. RTX 4090）端侧部署对照表与一键复现/Demo 启动说明。
+- `src/models/visual_encoder.py`、`scripts/setup_4090_deploy_deps.sh`、`scripts/run_4090_full_suite.sh`：合入 4090 跨机实测修复（DINOv2 本地缓存优先 + `hf-mirror` 自动回退、Conda 路径自适应、Stage 1 单线程 `llvmpipe` 隔离规避 WSL2 D3D12 并发崩溃、Stage 2→3→5 权重与目录解耦）。
+- `docs/INTERVIEW_QA.md`、`docs/TECH_ISSUES_AND_SOLUTIONS.md`：同步更新 RTX 4090 终版定稿数据，新增问题 13–14 与 Q19–Q21（诚实剖析 5,000 样本 E2E 渐近收敛与不可约先验失配、Sim2Real DR 跨档抽样方差、零样本 OT-CFM 开环滞后与 WSL2 D3D12 排雷）。
+
+### RTX 4090 全量权威定稿数据 & 双端部署验收摘要
+- **5 随机种子宽距全量消融（5,000 ID / 1,000 OOD，`goal_dist ∈ [0.15, 0.43] m`）**：
+  - 冻结 DINOv2 探针：可见搬运距离 $R^2 = +0.997 / +0.993$，隐含质心 $R^2 = -0.02 / -0.06$（零泄露）；
+  - `PhysVoI-WM v2` 取得全组最低 ID Regret（**`0.36 ± 0.04 pp`**）与 OOD Regret（**`1.06 ± 0.07 pp`**，对 `E2E-VoI-MLP` 配对 t 检验 `p = 0.0714`）；
+  - $\beta$-NLL 将物理世界模型倾角 MAE 暴降 **73.2% ID（`2.72° → 0.73°`）** 与 **79.4% OOD（`8.87° → 1.83°`）**；
+  - 隐含质心后验 MAE 达亚毫米级：**`0.31 ± 0.02 mm`（ID） / `3.47 ± 0.23 mm`（未见 OOD）**；
+  - `v2` 相对未校准 `v1` 压降 OOD ECE **25.4%（`0.232 → 0.173`）**、OOD Brier **13.6%（`0.236 → 0.204`）**（诚实记录大样本下 `E2E-VoI-MLP` 总 OOD ECE 为 `0.156`）。
+- **300 回合 Sim2Real 域随机化（Mild / Moderate / Severe，各 N=100）**：
+  - `PhysVoI-WM v2 (OSC)`：**`91% / 90% / 93%`**，同档领先固定策略 **`+18–26 pp`**，**0.0% 滑落**；
+  - `PhysVoI-WM v2 + OT-CFM (N=5)`（零样本无 DR 示范）：**`87% / 86% / 84%`**，**0.0% 滑落**；
+  - `Always Probe (WM)` 平均倾角（`4.95° / 4.92° / 4.69°`）三档全部优于静力学解析公式（`5.60° / 5.84° / 5.15°`）。
+- **双模态中心障碍 + `±2.5 cm` 位姿扰动（N=30, 4090）**：`OT-CFM (N=5 Euler)` **`100.0%`** 无碰撞成功率（`0/30` 撞障，间隙 `5.15 cm`，倾角 `5.25°`）碾压 `BC-UNet` **`66.7%`（`+33.3 pp`**，`8/30` 撞障，倾角 `7.44°`）。
+- **双端部署压测（500 次预热，batch=1）**：两张 GPU 上 OOD `NetVoI` 决策一致率均为 **`100.00%`**，峰值显存仅 **`166.3 MB`**；
+  - **RTX 5070 Ti Laptop**：接触前总耗时 **`3.46 ms (289 Hz)`**，OT-CFM 5-Step **`3.56 ms (281 chunk/s，RHC-6 等效 1,686 Hz)`**；
+  - **RTX 4090 Desktop**：接触前总耗时 **`3.13 ms (319 Hz)`**，OT-CFM 5-Step **`2.60 ms (385 chunk/s，RHC-6 等效 2,309 Hz)`**。
+- **Streamlit 交互 Demo 实机验活**：`python src/viz/app_demo.py --selftest` 3 套预设全 `PASS`（含 OOD `long_bar_ood` + OT-CFM + Mild DR 实时 H.264 视频编码），`bash scripts/launch_demo.sh` 探活返回 `HTTP 200 ok`。
+
+
 
 
 

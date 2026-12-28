@@ -19,6 +19,7 @@ outputs/
 *.onnx
 *.plan
 *.engine
+*.tar.gz
 wandb/
 
 # Personal interview prep & study notes (keep local only; do not sync to lab RTX 4090)
