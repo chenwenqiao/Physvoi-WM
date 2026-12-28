@@ -1,6 +1,7 @@
 # PhysVoI-WM: Physics-Aware World Model for Value-of-Information Robot Test-Lifting
 
 <p align="center">
+  <img src="https://img.shields.io/badge/Release-v1.0--release-brightgreen?logo=github" alt="Release v1.0"/>
   <img src="https://img.shields.io/badge/Python-3.10-blue?logo=python" alt="Python 3.10"/>
   <img src="https://img.shields.io/badge/PyTorch-2.11%20cu128-EE4C2C?logo=pytorch" alt="PyTorch 2.11"/>
   <img src="https://img.shields.io/badge/MuJoCo-3.17%20EGL-00A67E" alt="MuJoCo 3.17"/>
@@ -14,12 +15,15 @@
 
 ---
 
-## 🎥 Visual Showcase (Live MuJoCo Closed-Loop Demos)
+## 🎥 Visual Showcase (Live MuJoCo Closed-Loop GIFs & HD MP4 Videos)
 
 | 1. Same-Snapshot Counterfactual Torque Causality | 2. Online Adaptive VoI Gating (ID & Unseen OOD) | 3. Hierarchical PhysVoI-WM v2 + OT-CFM (5-Step ODE) |
 | :---: | :---: | :---: |
 | ![Counterfactual 3-Way](assets/demo1_counterfactual_3way.gif) | ![Adaptive VoI Gate](assets/demo2_adaptive_voi_gate.gif) | ![Hierarchical OT-CFM](assets/demo3_hierarchical_ot_cfm.gif) |
 | *Exact `mj_getState` fork isolates pure torque-feedback value (+9.2 pp ID / +37 pp extreme OOD).* | *Dynamically switches Direct Carry vs. Probe+Regrasp from visual geometry & constraints $(T_{\text{rem}}, \theta_{\max})$.* | *Upper VoI world model triggers test-lift & grasp $u_1^*$; lower 5-step OT-CFM drives smooth 25 Hz RHC-6 execution.* |
+| [🎬 Watch HD MP4 (708 KB)](assets/videos/counterfactual_3way_demo.mp4) | [🎬 Watch HD MP4 (630 KB)](assets/videos/physvoi_adaptive_decision_demo.mp4) | [🎬 Watch HD MP4 (529 KB)](assets/videos/physvoi_cfm_closed_loop_demo.mp4) |
+
+> 📦 **Pretrained RTX 4090 Checkpoints & Release Notes**: See **[`RELEASE_NOTES.md`](RELEASE_NOTES.md)** and **[GitHub Releases (`v1.0-release`)](https://github.com/chenwenqiao/Physvoi-WM/releases/tag/v1.0-release)** for downloadable final checkpoints (`physvoi_wm_v2_seed0.pt`, `flow_grasp_policy.pt`) and full HD demo video bundles.
 
 ---
 

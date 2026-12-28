@@ -192,7 +192,8 @@
   - 输入：`outputs/final_4090/{multiseed_ablation_raw.json, dino_probe_metrics.json, sim2real_dr_results.json, bimodal_obstacle_stress.json, flow_closed_loop_eval.json, deployment_benchmark.json}`、`outputs/week5_flow_and_deploy/deployment_benchmark.json`。
   - 输出：`fig1_multiseed_ablation_and_physics.png`、`fig2_sim2real_dr_and_cfm_robustness.png`、`fig3_dual_gpu_deployment_benchmark.png`。
 - `src/viz/app_demo.py` & `scripts/launch_demo.sh`：加载 RTX 4090 定稿权重（`physvoi_wm_v2_seed0.pt`、`flow_grasp_policy.pt`）驱动实时 MuJoCo 闭环的 Streamlit 面试交互演示面板与一键启动脚本。支持 3 套面试一键预设、盒型（ID/OOD）/隐含质心/搬运距离/剩余时间/倾角上限/执行器（OSC vs. OT-CFM）/Sim2Real DR 自由调节，实时输出初始观测与几何预测、64 粒子 VoI 门控值、50 Hz 6 轴腕部力矩波形、2D 质心信念坍缩图及 H.264 MP4 执行视频回放。
-- `assets/demo{1,2,3}_*.gif`：经 `ffmpeg` 调色板优化转码的 3 段轻量高清晰度展示 GIF（`850 KB / 867 KB / 1.5 MB`），连同 3 张终版静图 `assets/` 总计仅 **`5.2 MB`**。
+- `assets/demo{1,2,3}_*.gif` & `assets/videos/*.mp4`：经 `ffmpeg` 调色板优化转码的 3 段轻量高清晰度展示 GIF（`850 KB / 867 KB / 1.5 MB`）与 3 段高清实拍 MP4 视频（`708 KB / 630 KB / 529 KB`），连同 3 张终版静图 `assets/` 总计仅 **`7.0 MB`**。
+- `RELEASE_NOTES.md`：专为 GitHub Releases (`v1.0-release`) 打造的发布说明文档（内置全量 4090 实测主表、3 张高清大图、3 段 GIF/HD MP4 视频入口及预训练权重一键复现指南）。
 - `docs/RESUME_AND_PITCH.md`（本地私有，`.gitignore` 已隔离）：包含精准对标图二（具身智能）与图三（世界模型）的中英文博士简历定稿模块、1 分钟/3 分钟面试口述逐字稿、以及针对 3 个真实实验边界现象的坦诚深度应答。
 
 ### 修改文件
